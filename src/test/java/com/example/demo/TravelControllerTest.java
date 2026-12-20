@@ -71,6 +71,20 @@ class TravelControllerTest {
                 .andExpect(jsonPath("$.oeffentlich").value(false));
     }
 
+    @Test
+    @DisplayName("should save owner and owner name")
+    void testPostKeepsOwnerName() throws Exception {
+        String body = """
+                {"ziel": "Prag", "startDatum": "01.02.2027", "endDatum": "05.02.2027", "status": false,
+                 "owner": "mia@example.com", "ownerName": "Mia Muster"}
+                """;
+
+        mockMvc.perform(post("/travellings").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.owner").value("mia@example.com"))
+                .andExpect(jsonPath("$.ownerName").value("Mia Muster"));
+    }
+
     private void saveTravelling(String ziel, String owner, boolean oeffentlich) {
         Travelling travelling = new Travelling(ziel, "01.10.2026", "15.10.2026", false, owner);
         travelling.setOeffentlich(oeffentlich);

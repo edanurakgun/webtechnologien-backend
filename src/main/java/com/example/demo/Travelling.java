@@ -15,7 +15,10 @@ public class Travelling {
     private String startDatum;
     private String endDatum;
     private boolean status;
+    // E-Mail der Person aus Okta
     private String owner;
+    // Name der Person aus Okta, nur für die Anzeige
+    private String ownerName;
 
     // true: alle sehen die Reise, false: nur der Besitzer.
     // Der Standardwert in der Datenbank macht bestehende Reisen privat.
@@ -72,6 +75,12 @@ public class Travelling {
 
     public void setOwner(String owner) {
         this.owner = owner;
+    }
+
+    public String getOwnerName() { return ownerName; }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
     }
 
     public boolean isOeffentlich() {
