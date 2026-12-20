@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 public class Travelling {
@@ -15,6 +16,11 @@ public class Travelling {
     private String endDatum;
     private boolean status;
     private String owner;
+
+    // true: alle sehen die Reise, false: nur der Besitzer.
+    // Der Standardwert in der Datenbank macht bestehende Reisen privat.
+    @ColumnDefault("false")
+    private boolean oeffentlich;
 
     public Travelling() {}
 
@@ -66,5 +72,13 @@ public class Travelling {
 
     public void setOwner(String owner) {
         this.owner = owner;
+    }
+
+    public boolean isOeffentlich() {
+        return oeffentlich;
+    }
+
+    public void setOeffentlich(boolean oeffentlich) {
+        this.oeffentlich = oeffentlich;
     }
 }

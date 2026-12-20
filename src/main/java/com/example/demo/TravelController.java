@@ -36,7 +36,7 @@ public class TravelController {
 
     @GetMapping("/travellings")
     public List<Travelling> getAllTravellings(@RequestParam("owner") String owner) {
-        return owner.equals("") ? service.getAllWithoutOwner() : service.getAllOwnedBy(owner);
+        return service.getAllVisibleFor(owner);
     }
 
     // 204 No Content bei Erfolg, 404 Not Found, wenn die Reise nicht existiert

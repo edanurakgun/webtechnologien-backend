@@ -26,17 +26,14 @@ public class TravelService {
         return true;
     }
 
-    public List<Travelling> getAllWithoutOwner() {
-        Iterable<Travelling> iterator = repo.findAll();
+    // Alle Reisen, die diese Person sehen darf: ihre eigenen und alle öffentlichen.
+    // Bei leerem owner gelten Reisen ohne Besitzer als eigene.
+    public List<Travelling> getAllVisibleFor(String owner) {
         List<Travelling> travellings = new ArrayList<Travelling>();
-        for (Travelling travelling : iterator) if(travelling.getOwner()==null || travelling.getOwner().equals("")) travellings.add(travelling);
-        return travellings;
-    }
-
-    public List<Travelling> getAllOwnedBy(String owner) {
-        Iterable<Travelling> iterator = repo.findAll();
-        List<Travelling> travellings = new ArrayList<Travelling>();
-        for (Travelling travelling : iterator) if(travelling.getOwner()!=null && travelling.getOwner().equals(owner)) travellings.add(travelling);
+        for (Travelling travelling : repo.findAll()) {
+            String travellingOwner = travelling.getOwner() == null ? "" : travelling.getOwner();
+            if (travelling.isOeffentlich() || travellingOwner.equals(owner)) travellings.add(travelling);
+        }
         return travellings;
     }
 
