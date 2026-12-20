@@ -19,6 +19,13 @@ public class TravelService {
         return repo.findById(id).orElseThrow(RuntimeException::new);
     }
 
+    // Gibt false zurück, wenn es keine Reise mit dieser id gibt
+    public boolean delete(Long id) {
+        if (!repo.existsById(id)) return false;
+        repo.deleteById(id);
+        return true;
+    }
+
     public List<Travelling> getAllWithoutOwner() {
         Iterable<Travelling> iterator = repo.findAll();
         List<Travelling> travellings = new ArrayList<Travelling>();

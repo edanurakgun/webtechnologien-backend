@@ -1,4 +1,5 @@
 package com.example.demo;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.slf4j.Logger;
@@ -36,6 +37,13 @@ public class TravelController {
     @GetMapping("/travellings")
     public List<Travelling> getAllTravellings(@RequestParam("owner") String owner) {
         return owner.equals("") ? service.getAllWithoutOwner() : service.getAllOwnedBy(owner);
+    }
+
+    // 204 No Content bei Erfolg, 404 Not Found, wenn die Reise nicht existiert
+    @DeleteMapping("/travellings/{id}")
+    public ResponseEntity<Void> deleteTravelling(@PathVariable Long id) {
+        logger.info("DELETE request on route travellings with {}", id);
+        return service.delete(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
 }
