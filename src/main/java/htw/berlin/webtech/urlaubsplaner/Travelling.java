@@ -1,4 +1,4 @@
-package com.example.demo;
+package htw.berlin.webtech.urlaubsplaner;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

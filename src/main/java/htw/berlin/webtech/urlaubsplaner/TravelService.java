@@ -1,7 +1,9 @@
-package com.example.demo;
+package htw.berlin.webtech.urlaubsplaner;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +17,10 @@ public class TravelService {
         return repo.save(travelling);
     }
 
+    // 404 Not Found, wenn es die Reise nicht gibt (statt eines Serverfehlers 500)
     public Travelling get(Long id) {
-        return repo.findById(id).orElseThrow(RuntimeException::new);
+        return repo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reise nicht gefunden"));
     }
 
     // Gibt false zurück, wenn es keine Reise mit dieser id gibt

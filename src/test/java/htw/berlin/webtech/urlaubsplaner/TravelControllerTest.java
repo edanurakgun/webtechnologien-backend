@@ -1,4 +1,4 @@
-package com.example.demo;
+package htw.berlin.webtech.urlaubsplaner;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,6 +27,38 @@ class TravelControllerTest {
 
     @Autowired
     private TravelRepository repository;
+
+    @Test
+    @DisplayName("should answer with a status message")
+    void testIndexRoute() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Urlaubsplaner-Backend ist bereit"));
+    }
+
+    @Test
+    @DisplayName("should return a travelling by its id")
+    void testGetRoute() throws Exception {
+        Travelling berlin = repository.save(new Travelling("Berlin", "01.10.2026", "15.10.2026", true, "Eda"));
+
+        mockMvc.perform(get("/travellings/" + berlin.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ziel").value("Berlin"));
+    }
+
+    @Test
+    @DisplayName("should return 404 if the travelling to read does not exist")
+    void testGetUnknownTravelling() throws Exception {
+        mockMvc.perform(get("/travellings/999999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("should return 400 if the id is not a number")
+    void testGetWithInvalidId() throws Exception {
+        mockMvc.perform(get("/travellings/abc"))
+                .andExpect(status().isBadRequest());
+    }
 
     @Test
     @DisplayName("should delete only the travelling with the given id")

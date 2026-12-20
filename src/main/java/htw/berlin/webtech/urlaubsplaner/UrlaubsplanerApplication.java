@@ -1,13 +1,13 @@
-package com.example.demo;
+package htw.berlin.webtech.urlaubsplaner;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class DemoApplication {
+public class UrlaubsplanerApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(DemoApplication.class, args);
+		SpringApplication.run(UrlaubsplanerApplication.class, args);
 	}
 
 }

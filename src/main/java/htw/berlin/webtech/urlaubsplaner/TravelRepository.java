@@ -1,4 +1,4 @@
-package com.example.demo;
+package htw.berlin.webtech.urlaubsplaner;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;

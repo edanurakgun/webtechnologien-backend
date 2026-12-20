@@ -1,10 +1,10 @@
-package com.example.demo;
+package htw.berlin.webtech.urlaubsplaner;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class DemoApplicationTests {
+class UrlaubsplanerApplicationTests {
 
 	@Test
 	void contextLoads() {

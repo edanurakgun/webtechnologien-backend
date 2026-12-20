@@ -1,4 +1,4 @@
-package com.example.demo;
+package htw.berlin.webtech.urlaubsplaner;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,11 +15,10 @@ public class TravelController {
 
     Logger logger = LoggerFactory.getLogger(TravelController.class);
 
+    // Kurze Statusmeldung, z. B. um zu prüfen, ob das Backend läuft
     @GetMapping("/")
-    public List<Travelling> index() {
-        return List.of(new Travelling("Berlin", "01.10.2026", "15.10.2026", true, "Eda"),
-                new Travelling("Paris", "22.10.2026", "25.10.2026", false, "Eda"),
-                new Travelling("Rom", "03.11.2026", "10.11.2026", false, "Yuliya"));
+    public String index() {
+        return "Urlaubsplaner-Backend ist bereit";
     }
 
     @PostMapping("/travellings")
@@ -27,11 +26,11 @@ public class TravelController {
         return service.save(travelling);
     }
 
+    // 404 Not Found, wenn es die Reise nicht gibt; 400 Bad Request, wenn die id keine Zahl ist
     @GetMapping("/travellings/{id}")
-    public Travelling getTravelling(@PathVariable String id) {
+    public Travelling getTravelling(@PathVariable Long id) {
         logger.info("GET request on route travellings with {}", id);
-        Long travellingId = Long.parseLong(id);
-        return service.get(travellingId);
+        return service.get(id);
     }
 
     @GetMapping("/travellings")
