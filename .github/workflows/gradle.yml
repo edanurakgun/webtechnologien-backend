@@ -1,0 +1,29 @@
+# Führt bei jedem Push und Pull Request auf main die Backend-Tests auf GitHub aus.
+# Die Tests nutzen die H2-Datenbank aus src/test/resources/application.properties,
+# deshalb braucht GitHub keine Zugangsdaten zur echten Datenbank.
+name: Backend-Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Java 25 einrichten
+        uses: actions/setup-java@v6
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Backend-Tests ausführen
+        run: ./gradlew test
