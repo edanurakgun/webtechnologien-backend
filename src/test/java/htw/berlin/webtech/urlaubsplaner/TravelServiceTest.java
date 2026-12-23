@@ -73,6 +73,15 @@ public class TravelServiceTest {
     }
 
     @Test
+    @DisplayName("should return travellings without owner only if the owner is empty")
+    void testGetAllVisibleForWithoutOwner() {
+        doReturn(List.of(travelling("Berlin", null, false))).when(repository).findAll();
+
+        assertEquals(1, service.getAllVisibleFor("").size());
+        assertEquals(0, service.getAllVisibleFor("eda@example.com").size());
+    }
+
+    @Test
     @DisplayName("should save a travelling via the repository")
     void testSave() {
         var t1 = travelling("Berlin", "eda@example.com", false);

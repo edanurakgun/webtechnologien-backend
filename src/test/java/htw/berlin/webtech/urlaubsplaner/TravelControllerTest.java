@@ -1,5 +1,6 @@
 package htw.berlin.webtech.urlaubsplaner;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -116,6 +118,32 @@ class TravelControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.owner").value("mia@example.com"))
                 .andExpect(jsonPath("$.ownerName").value("Mia Muster"));
+    }
+
+    @Test
+    @DisplayName("should save all fields of a travelling")
+    void testPostSavesAllFields() throws Exception {
+        String body = """
+                {"ziel": "Prag", "startDatum": "01.02.2027", "endDatum": "05.02.2027", "status": true,
+                 "owner": "mia@example.com", "ownerName": "Mia Muster", "oeffentlich": true}
+                """;
+
+        String saved = mockMvc.perform(post("/travellings").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        int id = JsonPath.read(saved, "$.id");
+
+        // Noch einmal lesen: Nur so ist sicher, dass die Werte wirklich in der Datenbank stehen
+        ResultActions result = mockMvc.perform(get("/travellings/" + id));
+        // Wieder löschen, weil die öffentliche Reise sonst in anderen Tests auftaucht
+        repository.deleteById((long) id);
+
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.ziel").value("Prag"))
+                .andExpect(jsonPath("$.startDatum").value("01.02.2027"))
+                .andExpect(jsonPath("$.endDatum").value("05.02.2027"))
+                .andExpect(jsonPath("$.status").value(true))
+                .andExpect(jsonPath("$.oeffentlich").value(true));
     }
 
     private void saveTravelling(String ziel, String owner, boolean oeffentlich) {
