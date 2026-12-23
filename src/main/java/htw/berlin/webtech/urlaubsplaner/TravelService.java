@@ -13,16 +13,34 @@ public class TravelService {
     @Autowired
     TravelRepository repo;
 
+    // Speichert eine neue Reise. Ohne id, damit niemand so eine bestehende Reise überschreibt.
     public Travelling save(Travelling travelling) {
+        TravelValidator.validate(travelling);
+        travelling.setId(null);
         return repo.save(travelling);
     }
 
+    // Ändert eine Reise. 404, wenn man sie nicht sehen darf; 403, wenn sie jemand anderem gehört.
+    // Besitzer und Name bleiben immer gleich.
+    public Travelling update(Long id, String owner, Travelling neu) {
+        Travelling travelling = getVisibleFor(id, owner);
+        if (!isOwn(travelling, owner)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nur eigene Reisen können bearbeitet werden");
+        }
+        TravelValidator.validate(neu);
+
+        travelling.setZiel(neu.getZiel());
+        travelling.setStartDatum(neu.getStartDatum());
+        travelling.setEndDatum(neu.getEndDatum());
+        travelling.setStatus(neu.isStatus());
+        travelling.setOeffentlich(neu.isOeffentlich());
+        return repo.save(travelling);
+    }
     // 404 Not Found, wenn es die Reise nicht gibt (statt eines Serverfehlers 500)
     public Travelling get(Long id) {
         return repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reise nicht gefunden"));
     }
-
     // Gibt false zurück, wenn es keine Reise mit dieser id gibt
     public boolean delete(Long id) {
         if (!repo.existsById(id)) return false;
@@ -49,10 +67,14 @@ public class TravelService {
         return travellings;
     }
 
-    // Bei leerem owner gelten Reisen ohne Besitzer als eigene
     private boolean isVisibleFor(Travelling travelling, String owner) {
+        return travelling.isOeffentlich() || isOwn(travelling, owner);
+    }
+
+    // Bei leerem owner gelten Reisen ohne Besitzer als eigene
+    private boolean isOwn(Travelling travelling, String owner) {
         String travellingOwner = travelling.getOwner() == null ? "" : travelling.getOwner();
-        return travelling.isOeffentlich() || travellingOwner.equals(owner);
+        return travellingOwner.equals(owner);
     }
 
 }

@@ -116,4 +116,52 @@ public class TravelServiceTest {
                 () -> service.getVisibleFor(3L, "eda@example.com"));
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
     }
+    @Test
+    @DisplayName("should update an own travelling, but keep its owner")
+    void testUpdate() {
+        var alt = travelling("Instanbul", "eda@example.com", false);
+        doReturn(Optional.of(alt)).when(repository).findById(1L);
+        doReturn(alt).when(repository).save(alt);
+        var neu = new Travelling("Istanbul", "02.10.2026", "16.10.2026", true, "fremd@example.com");
+        neu.setOeffentlich(true);
+
+        Travelling actual = service.update(1L, "eda@example.com", neu);
+
+        assertEquals("Istanbul", actual.getZiel());
+        assertEquals("02.10.2026", actual.getStartDatum());
+        assertEquals("16.10.2026", actual.getEndDatum());
+        assertTrue(actual.isStatus());
+        assertTrue(actual.isOeffentlich());
+        assertEquals("eda@example.com", actual.getOwner());
+    }
+
+    @Test
+    @DisplayName("should not update a public travelling of someone else")
+    void testUpdateOfOthers() {
+        var rom = travelling("Rom", "yuliya@example.com", true);
+        doReturn(Optional.of(rom)).when(repository).findById(2L);
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> service.update(2L, "eda@example.com", travelling("Oslo", "eda@example.com", true)));
+
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
+        verify(repository, never()).save(rom);
+    }
+
+    @Test
+    @DisplayName("should reject invalid travellings with 400")
+    void testValidation() {
+        var ungueltige = List.of(
+                new Travelling(" ", "01.10.2026", "15.10.2026", false, "Eda"),
+                new Travelling("Berlin", "bald", "15.10.2026", false, "Eda"),
+                new Travelling("Berlin", "31.02.2026", "15.10.2026", false, "Eda"),
+                new Travelling("Berlin", "01.10.2026", null, false, "Eda"),
+                new Travelling("Berlin", "15.10.2026", "01.10.2026", false, "Eda"));
+
+        for (Travelling travelling : ungueltige) {
+            ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                    () -> service.save(travelling));
+            assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        }
+    }
 }

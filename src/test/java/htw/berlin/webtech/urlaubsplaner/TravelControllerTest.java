@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -154,7 +155,31 @@ class TravelControllerTest {
                 .andExpect(jsonPath("$.status").value(true))
                 .andExpect(jsonPath("$.oeffentlich").value(true));
     }
+    @Test
+    @DisplayName("should update a travelling")
+    void testPutRoute() throws Exception {
+        Travelling alt = repository.save(new Travelling("Instanbul", "01.10.2026", "15.10.2026", false, "Eda"));
+        String body = """
+                {"ziel": "Istanbul", "startDatum": "02.10.2026", "endDatum": "16.10.2026", "status": true}
+                """;
 
+        mockMvc.perform(put("/travellings/" + alt.getId()).param("owner", "Eda")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ziel").value("Istanbul"))
+                .andExpect(jsonPath("$.owner").value("Eda"));
+    }
+
+    @Test
+    @DisplayName("should return 400 if the end is before the start")
+    void testPostWithInvalidDates() throws Exception {
+        String body = """
+                {"ziel": "Prag", "startDatum": "05.02.2027", "endDatum": "01.02.2027", "status": false, "owner": "Mia"}
+                """;
+
+        mockMvc.perform(post("/travellings").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+    }
     private void saveTravelling(String ziel, String owner, boolean oeffentlich) {
         Travelling travelling = new Travelling(ziel, "01.10.2026", "15.10.2026", false, owner);
         travelling.setOeffentlich(oeffentlich);
