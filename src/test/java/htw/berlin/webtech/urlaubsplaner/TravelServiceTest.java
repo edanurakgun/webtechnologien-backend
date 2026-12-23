@@ -164,4 +164,36 @@ public class TravelServiceTest {
             assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         }
     }
+    @Test
+    @DisplayName("should rate an own finished travelling")
+    void testBewerten() {
+        var rom = new Travelling("Rom", "01.10.2026", "15.10.2026", true, "eda@example.com");
+        var bewertung = new Bewertung(5, 4, 3, 4, 5);
+        doReturn(Optional.of(rom)).when(repository).findById(1L);
+        doReturn(rom).when(repository).save(rom);
+
+        assertEquals(bewertung, service.bewerten(1L, "eda@example.com", bewertung).getBewertung());
+    }
+
+    @Test
+    @DisplayName("should reject ratings of planned or foreign travellings and invalid stars")
+    void testBewertenRejected() {
+        var erledigt = new Travelling("Rom", "01.10.2026", "15.10.2026", true, "eda@example.com");
+        var fremd = new Travelling("Paris", "01.10.2026", "15.10.2026", true, "yuliya@example.com");
+        fremd.setOeffentlich(true);
+        doReturn(Optional.of(erledigt)).when(repository).findById(1L);
+        doReturn(Optional.of(travelling("Berlin", "eda@example.com", false))).when(repository).findById(2L);
+        doReturn(Optional.of(fremd)).when(repository).findById(3L);
+        var gueltig = new Bewertung(5, 4, 3, 4, 5);
+
+        assertEquals(HttpStatus.BAD_REQUEST, fehlerBeimBewerten(1L, new Bewertung(6, 4, 3, 4, 5)));
+        assertEquals(HttpStatus.BAD_REQUEST, fehlerBeimBewerten(1L, new Bewertung(5, null, 3, 4, 5)));
+        assertEquals(HttpStatus.BAD_REQUEST, fehlerBeimBewerten(2L, gueltig));
+        assertEquals(HttpStatus.FORBIDDEN, fehlerBeimBewerten(3L, gueltig));
+    }
+
+    private Object fehlerBeimBewerten(Long id, Bewertung bewertung) {
+        return assertThrows(ResponseStatusException.class,
+                () -> service.bewerten(id, "eda@example.com", bewertung)).getStatusCode();
+    }
 }

@@ -17,6 +17,7 @@ public class TravelService {
     public Travelling save(Travelling travelling) {
         TravelValidator.validate(travelling);
         travelling.setId(null);
+        travelling.setBewertung(null);
         return repo.save(travelling);
     }
 
@@ -34,6 +35,20 @@ public class TravelService {
         travelling.setEndDatum(neu.getEndDatum());
         travelling.setStatus(neu.isStatus());
         travelling.setOeffentlich(neu.isOeffentlich());
+        return repo.save(travelling);
+    }
+    // Bewertet eine eigene Reise. 400, wenn sie noch nicht erledigt ist.
+    public Travelling bewerten(Long id, String owner, Bewertung bewertung) {
+        Travelling travelling = getVisibleFor(id, owner);
+        if (!isOwn(travelling, owner)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nur eigene Reisen können bewertet werden");
+        }
+        if (!travelling.isStatus()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Die Reise ist noch nicht erledigt");
+        }
+        TravelValidator.validate(bewertung);
+
+        travelling.setBewertung(bewertung);
         return repo.save(travelling);
     }
     // 404 Not Found, wenn es die Reise nicht gibt (statt eines Serverfehlers 500)

@@ -185,4 +185,21 @@ class TravelControllerTest {
         travelling.setOeffentlich(oeffentlich);
         repository.save(travelling);
     }
+    @Test
+    @DisplayName("should save the rating of a travelling")
+    void testBewertungRoute() throws Exception {
+        Travelling rom = repository.save(new Travelling("Rom", "01.10.2026", "15.10.2026", true, "Eda"));
+        String body = """
+                {"essen": 5, "sehenswuerdigkeiten": 4, "preisLeistung": 3, "unterkunft": 4, "atmosphaere": 5}
+                """;
+
+        mockMvc.perform(put("/travellings/" + rom.getId() + "/bewertung").param("owner", "Eda")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+
+        // Neu laden, um zu prüfen, dass die Sterne wirklich in der Datenbank stehen
+        mockMvc.perform(get("/travellings/" + rom.getId()).param("owner", "Eda"))
+                .andExpect(jsonPath("$.bewertung.essen").value(5))
+                .andExpect(jsonPath("$.bewertung.preisLeistung").value(3));
+    }
 }

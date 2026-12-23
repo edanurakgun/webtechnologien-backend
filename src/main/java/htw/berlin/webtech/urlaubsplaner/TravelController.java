@@ -47,6 +47,14 @@ public class TravelController {
         logger.info("PUT request on route travellings with {}", id);
         return service.update(id, owner, travelling);
     }
+    // 400 bei ungültigen Sternen oder geplanten Reisen, 403 bei Reisen von anderen
+    @PutMapping("/travellings/{id}/bewertung")
+    public Travelling rateTravelling(@PathVariable Long id,
+                                     @RequestParam(value = "owner", defaultValue = "") String owner,
+                                     @RequestBody Bewertung bewertung) {
+        logger.info("PUT request on route bewertung with {}", id);
+        return service.bewerten(id, owner, bewertung);
+    }
     // 204 No Content bei Erfolg, 404 Not Found, wenn die Reise nicht existiert
     @DeleteMapping("/travellings/{id}")
     public ResponseEntity<Void> deleteTravelling(@PathVariable Long id) {

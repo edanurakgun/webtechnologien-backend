@@ -5,6 +5,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import org.hibernate.annotations.ColumnDefault;
+import jakarta.persistence.Embedded;
 
 @Entity
 public class Travelling {
@@ -24,6 +25,9 @@ public class Travelling {
     // Der Standardwert in der Datenbank macht bestehende Reisen privat.
     @ColumnDefault("false")
     private boolean oeffentlich;
+    // null, solange die Reise nicht bewertet wurde
+    @Embedded
+    private Bewertung bewertung;
 
     public Travelling() {}
 
@@ -90,4 +94,11 @@ public class Travelling {
     public void setOeffentlich(boolean oeffentlich) {
         this.oeffentlich = oeffentlich;
     }
+
+    public Bewertung getBewertung() { return bewertung; }
+
+    public void setBewertung(Bewertung bewertung) {
+        this.bewertung = bewertung;
+    }
 }
+
