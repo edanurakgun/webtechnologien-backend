@@ -43,9 +43,18 @@ class TravelControllerTest {
     void testGetRoute() throws Exception {
         Travelling berlin = repository.save(new Travelling("Berlin", "01.10.2026", "15.10.2026", true, "Eda"));
 
-        mockMvc.perform(get("/travellings/" + berlin.getId()))
+        mockMvc.perform(get("/travellings/" + berlin.getId()).param("owner", "Eda"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ziel").value("Berlin"));
+    }
+
+    @Test
+    @DisplayName("should return 404 for a private travelling of someone else")
+    void testGetPrivateTravellingOfOthers() throws Exception {
+        Travelling oslo = repository.save(new Travelling("Oslo", "01.10.2026", "15.10.2026", false, "Ali"));
+
+        mockMvc.perform(get("/travellings/" + oslo.getId()).param("owner", "Eda"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

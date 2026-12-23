@@ -30,15 +30,29 @@ public class TravelService {
         return true;
     }
 
+    // Eine einzelne Reise, aber nur, wenn die Person sie sehen darf.
+    // Sonst ebenfalls 404, damit niemand erfährt, dass es die private Reise gibt.
+    public Travelling getVisibleFor(Long id, String owner) {
+        Travelling travelling = get(id);
+        if (!isVisibleFor(travelling, owner)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reise nicht gefunden");
+        }
+        return travelling;
+    }
+
     // Alle Reisen, die diese Person sehen darf: ihre eigenen und alle öffentlichen.
-    // Bei leerem owner gelten Reisen ohne Besitzer als eigene.
     public List<Travelling> getAllVisibleFor(String owner) {
         List<Travelling> travellings = new ArrayList<Travelling>();
         for (Travelling travelling : repo.findAll()) {
-            String travellingOwner = travelling.getOwner() == null ? "" : travelling.getOwner();
-            if (travelling.isOeffentlich() || travellingOwner.equals(owner)) travellings.add(travelling);
+            if (isVisibleFor(travelling, owner)) travellings.add(travelling);
         }
         return travellings;
+    }
+
+    // Bei leerem owner gelten Reisen ohne Besitzer als eigene
+    private boolean isVisibleFor(Travelling travelling, String owner) {
+        String travellingOwner = travelling.getOwner() == null ? "" : travelling.getOwner();
+        return travelling.isOeffentlich() || travellingOwner.equals(owner);
     }
 
 }

@@ -102,4 +102,18 @@ public class TravelServiceTest {
         verify(repository).deleteById(1L);
         verify(repository, never()).deleteById(2L);
     }
+    @Test
+    @DisplayName("should return a single travelling only if it is own or public")
+    void testGetVisibleFor() {
+        doReturn(Optional.of(travelling("Berlin", "eda@example.com", false))).when(repository).findById(1L);
+        doReturn(Optional.of(travelling("Rom", "yuliya@example.com", true))).when(repository).findById(2L);
+        doReturn(Optional.of(travelling("Oslo", "yuliya@example.com", false))).when(repository).findById(3L);
+
+        assertEquals("Berlin", service.getVisibleFor(1L, "eda@example.com").getZiel());
+        assertEquals("Rom", service.getVisibleFor(2L, "eda@example.com").getZiel());
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> service.getVisibleFor(3L, "eda@example.com"));
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+    }
 }

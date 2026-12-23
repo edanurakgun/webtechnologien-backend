@@ -26,11 +26,13 @@ public class TravelController {
         return service.save(travelling);
     }
 
-    // 404 Not Found, wenn es die Reise nicht gibt; 400 Bad Request, wenn die id keine Zahl ist
+    // 404 Not Found, wenn es die Reise nicht gibt oder sie privat ist und jemand anderem gehört;
+    // 400 Bad Request, wenn die id keine Zahl ist
     @GetMapping("/travellings/{id}")
-    public Travelling getTravelling(@PathVariable Long id) {
+    public Travelling getTravelling(@PathVariable Long id,
+                                    @RequestParam(value = "owner", defaultValue = "") String owner) {
         logger.info("GET request on route travellings with {}", id);
-        return service.get(id);
+        return service.getVisibleFor(id, owner);
     }
 
     @GetMapping("/travellings")
